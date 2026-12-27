@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
@@ -77,50 +78,54 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TabBar(
-                          dividerHeight: 0,
-                          isScrollable: true,
-                          tabAlignment: TabAlignment.start,
-                          dividerColor: Colors.transparent,
-                          controller: _controller.tabController,
-                          tabs: response
-                              .map((e) => Tab(text: e.name ?? ''))
-                              .toList(),
-                          onTap: (index) {
-                            try {
-                              if (!_controller.tabController!.indexIsChanging) {
-                                final item = response[index];
-                                Get.find<LiveAreaChildController>(
-                                  tag: '${item.id}${item.parentId}',
-                                ).animateToTop();
-                              }
-                            } catch (_) {}
+                  TrackpadBackDetector(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TabBar(
+                            dividerHeight: 0,
+                            isScrollable: true,
+                            tabAlignment: TabAlignment.start,
+                            dividerColor: Colors.transparent,
+                            controller: _controller.tabController,
+                            tabs: response
+                                .map((e) => Tab(text: e.name ?? ''))
+                                .toList(),
+                            onTap: (index) {
+                              try {
+                                if (!_controller
+                                    .tabController!
+                                    .indexIsChanging) {
+                                  final item = response[index];
+                                  Get.find<LiveAreaChildController>(
+                                    tag: '${item.id}${item.parentId}',
+                                  ).animateToTop();
+                                }
+                              } catch (_) {}
+                            },
+                          ),
+                        ),
+                        iconButton(
+                          iconSize: 20,
+                          tooltip:
+                              '切换${_controller.showFirstFrame ? '封面' : '首帧'}',
+                          icon: _controller.showFirstFrame
+                              ? const Icon(MdiIcons.alphaFBox)
+                              : const Icon(MdiIcons.image),
+                          onPressed: () {
+                            _controller.showFirstFrame =
+                                !_controller.showFirstFrame;
+                            setState(() {});
                           },
                         ),
-                      ),
-                      iconButton(
-                        iconSize: 20,
-                        tooltip:
-                            '切换${_controller.showFirstFrame ? '封面' : '首帧'}',
-                        icon: _controller.showFirstFrame
-                            ? const Icon(MdiIcons.alphaFBox)
-                            : const Icon(MdiIcons.image),
-                        onPressed: () {
-                          _controller.showFirstFrame =
-                              !_controller.showFirstFrame;
-                          setState(() {});
-                        },
-                      ),
-                      iconButton(
-                        iconSize: 20,
-                        tooltip: '显示菜单',
-                        icon: const Icon(Icons.menu),
-                        onPressed: () => _showTags(response),
-                      ),
-                    ],
+                        iconButton(
+                          iconSize: 20,
+                          tooltip: '显示菜单',
+                          icon: const Icon(Icons.menu),
+                          onPressed: () => _showTags(response),
+                        ),
+                      ],
+                    ),
                   ),
                   const Divider(height: 1),
                   Expanded(

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -41,7 +42,7 @@ class _MusicRecommendPageState extends State<MusicRecommendPage>
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            _buildAppBar(),
+            SliverTrackpadBackDetector(sliver: _buildAppBar()),
             ViewSliverSafeArea.all(
               minTop: 7,
               sliver: Obx(

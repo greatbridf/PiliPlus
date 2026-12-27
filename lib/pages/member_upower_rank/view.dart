@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -116,33 +117,35 @@ class _UpowerRankPageState extends State<UpowerRankPage>
                         builder: (context) {
                           return Column(
                             children: [
-                              TabBar(
-                                isScrollable: true,
-                                tabAlignment: TabAlignment.start,
-                                tabs: tabs
-                                    .map(
-                                      (e) => Tab(
-                                        text:
-                                            '${e.name!}(${e.memberTotal ?? 0})',
-                                      ),
-                                    )
-                                    .toList(),
-                                onTap: (index) {
-                                  if (!DefaultTabController.of(
-                                    context,
-                                  ).indexIsChanging) {
-                                    try {
-                                      if (index == 0) {
-                                        _controller.animateToTop();
-                                      } else {
-                                        Get.find<UpowerRankController>(
-                                          tag:
-                                              '$_upMid${tabs[index].privilegeType}',
-                                        ).animateToTop();
-                                      }
-                                    } catch (_) {}
-                                  }
-                                },
+                              TrackpadBackDetector(
+                                child: TabBar(
+                                  isScrollable: true,
+                                  tabAlignment: TabAlignment.start,
+                                  tabs: tabs
+                                      .map(
+                                        (e) => Tab(
+                                          text:
+                                              '${e.name!}(${e.memberTotal ?? 0})',
+                                        ),
+                                      )
+                                      .toList(),
+                                  onTap: (index) {
+                                    if (!DefaultTabController.of(
+                                      context,
+                                    ).indexIsChanging) {
+                                      try {
+                                        if (index == 0) {
+                                          _controller.animateToTop();
+                                        } else {
+                                          Get.find<UpowerRankController>(
+                                            tag:
+                                                '$_upMid${tabs[index].privilegeType}',
+                                          ).animateToTop();
+                                        }
+                                      } catch (_) {}
+                                    }
+                                  },
+                                ),
                               ),
                               Expanded(
                                 child: tabBarView(

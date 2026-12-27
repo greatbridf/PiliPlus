@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
@@ -49,19 +50,24 @@ class _FansMedalPageState extends State<FansMedalPage> with MedalSettingMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Obx(() {
-          final count = _controller.count.value;
-          return Text('粉丝勋章${count != null ? '($count)' : ''}');
-        }),
-        actions: [
-          IconButton(
-            tooltip: '展示设置',
-            onPressed: showMedalSettingDialog,
-            icon: const Icon(Icons.settings),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight),
+        child: TrackpadBackDetector(
+          child: AppBar(
+            title: Obx(() {
+              final count = _controller.count.value;
+              return Text('粉丝勋章${count != null ? '($count)' : ''}');
+            }),
+            actions: [
+              IconButton(
+                tooltip: '展示设置',
+                onPressed: showMedalSettingDialog,
+                icon: const Icon(Icons.settings),
+              ),
+              const SizedBox(width: 16),
+            ],
           ),
-          const SizedBox(width: 16),
-        ],
+        ),
       ),
       body: refreshIndicator(
         onRefresh: _controller.onRefresh,

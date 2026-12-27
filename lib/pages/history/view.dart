@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/appbar/appbar.dart';
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart';
@@ -107,25 +108,27 @@ class _HistoryPageState extends State<HistoryPage>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ?_buildPauseTip,
-                    TabBar(
-                      controller: _historyController.tabController,
-                      onTap: (index) {
-                        if (!_historyController
-                            .tabController!
-                            .indexIsChanging) {
-                          currCtr().scrollController.animToTop();
-                        } else {
-                          if (enableMultiSelect) {
-                            currCtr(
-                              _historyController.tabController!.previousIndex,
-                            ).handleSelect();
+                    TrackpadBackDetector(
+                      child: TabBar(
+                        controller: _historyController.tabController,
+                        onTap: (index) {
+                          if (!_historyController
+                              .tabController!
+                              .indexIsChanging) {
+                            currCtr().scrollController.animToTop();
+                          } else {
+                            if (enableMultiSelect) {
+                              currCtr(
+                                _historyController.tabController!.previousIndex,
+                              ).handleSelect();
+                            }
                           }
-                        }
-                      },
-                      tabs: [
-                        const Tab(text: '全部'),
-                        ...tabs.map((item) => Tab(text: item.name)),
-                      ],
+                        },
+                        tabs: [
+                          const Tab(text: '全部'),
+                          ...tabs.map((item) => Tab(text: item.name)),
+                        ],
+                      ),
                     ),
                     Expanded(
                       child: TabBarView(

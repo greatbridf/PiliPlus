@@ -1,5 +1,6 @@
 import 'package:PiliPlus/common/skeleton/msg_feed_top.dart';
 import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/export_import.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -67,9 +68,11 @@ class _BlackListPageState extends State<BlackListPage>
       appBar: AppBar(title: const Text('黑名单管理')),
       body: Column(
         children: [
-          TabBar(
-            controller: _tabController,
-            tabs: _BlockType.values.map((e) => Tab(text: e.label)).toList(),
+          TrackpadBackDetector(
+            child: TabBar(
+              controller: _tabController,
+              tabs: _BlockType.values.map((e) => Tab(text: e.label)).toList(),
+            ),
           ),
           Expanded(
             child: tabBarView(

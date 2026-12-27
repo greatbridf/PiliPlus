@@ -17,6 +17,7 @@
 
 import 'dart:math' as math;
 
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/custom_height_widget.dart';
 import 'package:PiliPlus/common/widgets/dynamic_sliver_app_bar/rendering/sliver_persistent_header.dart';
 import 'package:PiliPlus/common/widgets/dynamic_sliver_app_bar/sliver_persistent_header.dart';
@@ -122,45 +123,47 @@ class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
       child: title,
     );
 
-    return FlexibleSpaceBar.createSettings(
-      minExtent: minExtent,
-      maxExtent: maxExtent,
-      currentExtent: math.max(minExtent, maxExtent - shrinkOffset),
-      isScrolledUnder: isScrolledUnder,
-      hasLeading: leading != null || automaticallyImplyLeading,
-      child: AppBar(
-        clipBehavior: clipBehavior,
-        leading: leading,
-        automaticallyImplyLeading: automaticallyImplyLeading,
-        title: effectiveTitle,
-        actions: actions,
-        automaticallyImplyActions: automaticallyImplyActions,
-        flexibleSpace: IgnorePointer(
-          ignoring: isScrolledUnder,
-          child: DynamicFlexibleSpaceBar(background: flexibleSpace),
+    return TrackpadBackDetector(
+      child: FlexibleSpaceBar.createSettings(
+        minExtent: minExtent,
+        maxExtent: maxExtent,
+        currentExtent: math.max(minExtent, maxExtent - shrinkOffset),
+        isScrolledUnder: isScrolledUnder,
+        hasLeading: leading != null || automaticallyImplyLeading,
+        child: AppBar(
+          clipBehavior: clipBehavior,
+          leading: leading,
+          automaticallyImplyLeading: automaticallyImplyLeading,
+          title: effectiveTitle,
+          actions: actions,
+          automaticallyImplyActions: automaticallyImplyActions,
+          flexibleSpace: IgnorePointer(
+            ignoring: isScrolledUnder,
+            child: DynamicFlexibleSpaceBar(background: flexibleSpace),
+          ),
+          bottom: bottom,
+          elevation: isScrolledUnder ? elevation : 0.0,
+          scrolledUnderElevation: scrolledUnderElevation,
+          shadowColor: shadowColor,
+          surfaceTintColor: surfaceTintColor,
+          backgroundColor: backgroundColor,
+          foregroundColor: foregroundColor,
+          iconTheme: iconTheme,
+          actionsIconTheme: actionsIconTheme,
+          primary: primary,
+          centerTitle: centerTitle,
+          excludeHeaderSemantics: excludeHeaderSemantics,
+          titleSpacing: titleSpacing,
+          shape: shape,
+          toolbarHeight: toolbarHeight,
+          leadingWidth: leadingWidth,
+          toolbarTextStyle: toolbarTextStyle,
+          titleTextStyle: titleTextStyle,
+          systemOverlayStyle: systemOverlayStyle,
+          forceMaterialTransparency: forceMaterialTransparency,
+          useDefaultSemanticsOrder: useDefaultSemanticsOrder,
+          actionsPadding: actionsPadding,
         ),
-        bottom: bottom,
-        elevation: isScrolledUnder ? elevation : 0.0,
-        scrolledUnderElevation: scrolledUnderElevation,
-        shadowColor: shadowColor,
-        surfaceTintColor: surfaceTintColor,
-        backgroundColor: backgroundColor,
-        foregroundColor: foregroundColor,
-        iconTheme: iconTheme,
-        actionsIconTheme: actionsIconTheme,
-        primary: primary,
-        centerTitle: centerTitle,
-        excludeHeaderSemantics: excludeHeaderSemantics,
-        titleSpacing: titleSpacing,
-        shape: shape,
-        toolbarHeight: toolbarHeight,
-        leadingWidth: leadingWidth,
-        toolbarTextStyle: toolbarTextStyle,
-        titleTextStyle: titleTextStyle,
-        systemOverlayStyle: systemOverlayStyle,
-        forceMaterialTransparency: forceMaterialTransparency,
-        useDefaultSemanticsOrder: useDefaultSemanticsOrder,
-        actionsPadding: actionsPadding,
       ),
     );
   }

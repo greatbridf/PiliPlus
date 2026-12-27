@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart'
     show routeObserver;
 import 'package:PiliPlus/common/widgets/selection_text.dart';
@@ -255,23 +256,28 @@ document.addEventListener('click', function(e) {
     return Scaffold(
       appBar: widget.url != null
           ? null
-          : AppBar(
-              title: Obx(
-                () => Text(
-                  _title.value.isNotEmpty ? _title.value : _currentUrl,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+          : PreferredSize(
+              preferredSize: const Size.fromHeight(kToolbarHeight),
+              child: TrackpadBackDetector(
+                child: AppBar(
+                  title: Obx(
+                    () => Text(
+                      _title.value.isNotEmpty ? _title.value : _currentUrl,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  bottom: PreferredSize(
+                    preferredSize: Size.zero,
+                    child: Obx(
+                      () => _progress.value < 1
+                          ? LinearProgressIndicator(value: _progress.value)
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+                  actions: _linuxActions,
                 ),
               ),
-              bottom: PreferredSize(
-                preferredSize: Size.zero,
-                child: Obx(
-                  () => _progress.value < 1
-                      ? LinearProgressIndicator(value: _progress.value)
-                      : const SizedBox.shrink(),
-                ),
-              ),
-              actions: _linuxActions,
             ),
       body: LinuxWebview(
         initialUrl: _currentUrl,
@@ -343,23 +349,28 @@ document.addEventListener('click', function(e) {
     return Scaffold(
       appBar: widget.url != null
           ? null
-          : AppBar(
-              title: Obx(
-                () => Text(
-                  _title.value.isNotEmpty ? _title.value : _currentUrl,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+          : PreferredSize(
+              preferredSize: const Size.fromHeight(kToolbarHeight),
+              child: TrackpadBackDetector(
+                child: AppBar(
+                  title: Obx(
+                    () => Text(
+                      _title.value.isNotEmpty ? _title.value : _currentUrl,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  bottom: PreferredSize(
+                    preferredSize: Size.zero,
+                    child: Obx(
+                      () => _progress.value < 1
+                          ? LinearProgressIndicator(value: _progress.value)
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+                  actions: _isPop ? null : _actions,
                 ),
               ),
-              bottom: PreferredSize(
-                preferredSize: Size.zero,
-                child: Obx(
-                  () => _progress.value < 1
-                      ? LinearProgressIndicator(value: _progress.value)
-                      : const SizedBox.shrink(),
-                ),
-              ),
-              actions: _isPop ? null : _actions,
             ),
       body: _isPop
           ? null

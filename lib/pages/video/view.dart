@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
@@ -524,6 +525,17 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     ];
   }
 
+  bool _canTrackpadBack() {
+    if (isFullScreen || videoDetailController.plPlayerController.isDesktopPip) {
+      return false;
+    }
+    final tabCtr = videoDetailController.tabCtr;
+    return tabCtr.length <= 1 ||
+        (tabCtr.index == 0 &&
+            !tabCtr.indexIsChanging &&
+            tabCtr.offset.abs() < 0.01);
+  }
+
   Widget _layoutV(bool isPipMode) {
     final isFullScreen = this.isFullScreen;
     return VideoVLayout(
@@ -538,24 +550,27 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         scrollBehavior: const NoOverscrollIndicator(),
         pinnedHeaderSliverHeightBuilder: _pinnedHeaderSliverHeightBuilder,
         headerSliverBuilder: (_, _) => _headerSliverBuilder(isPipMode),
-        body: MiniScaffold(
-          key: videoDetailController.childKey,
-          body: Column(
-            children: [
-              buildTabBar(onTap: videoDetailController.animToTop),
-              Expanded(
-                child: tabBarView(
-                  hitTestBehavior: .translucent,
-                  controller: videoDetailController.tabCtr,
-                  children: [
-                    videoIntro(needCtr: false),
-                    if (videoDetailController.showReply)
-                      videoReplyPanel(isNested: true),
-                    if (_shouldShowSeasonPanel) seasonPanel,
-                  ],
+        body: TrackpadBackDetector(
+          canTrigger: _canTrackpadBack,
+          child: MiniScaffold(
+            key: videoDetailController.childKey,
+            body: Column(
+              children: [
+                buildTabBar(onTap: videoDetailController.animToTop),
+                Expanded(
+                  child: tabBarView(
+                    hitTestBehavior: .translucent,
+                    controller: videoDetailController.tabCtr,
+                    children: [
+                      videoIntro(needCtr: false),
+                      if (videoDetailController.showReply)
+                        videoReplyPanel(isNested: true),
+                      if (_shouldShowSeasonPanel) seasonPanel,
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1213,34 +1228,40 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         layoutType: layoutType,
         appBar: removeAppBar(isFullScreen) ? null : appBar,
         player: videoPlayer(),
-        body: MiniScaffold(
-          key: videoDetailController.childKey,
-          body: ScaffoldLayout(
-            appBar: buildTabBar(
-              introText: '相关视频',
-              showIntro: videoDetailController.isFileSource ? true : showIntro,
-            ),
-            body: tabBarView(
-              controller: videoDetailController.tabCtr,
-              children: [
-                if (videoDetailController.isFileSource)
-                  localIntroPanel()
-                else if (showIntro)
-                  KeepAliveWrapper(
-                    child: CustomScrollView(
-                      key: const PageStorageKey(CommonIntroController),
-                      controller: videoDetailController.effectiveIntroScrollCtr,
-                      slivers: [
-                        RelatedVideoPanel(
-                          key: videoRelatedKey,
-                          heroTag: heroTag,
-                        ),
-                      ],
+        body: TrackpadBackDetector(
+          canTrigger: _canTrackpadBack,
+          child: MiniScaffold(
+            key: videoDetailController.childKey,
+            body: ScaffoldLayout(
+              appBar: buildTabBar(
+                introText: '相关视频',
+                showIntro: videoDetailController.isFileSource
+                    ? true
+                    : showIntro,
+              ),
+              body: tabBarView(
+                controller: videoDetailController.tabCtr,
+                children: [
+                  if (videoDetailController.isFileSource)
+                    localIntroPanel()
+                  else if (showIntro)
+                    KeepAliveWrapper(
+                      child: CustomScrollView(
+                        key: const PageStorageKey(CommonIntroController),
+                        controller:
+                            videoDetailController.effectiveIntroScrollCtr,
+                        slivers: [
+                          RelatedVideoPanel(
+                            key: videoRelatedKey,
+                            heroTag: heroTag,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                if (videoDetailController.showReply) videoReplyPanel(),
-                if (_shouldShowSeasonPanel) seasonPanel,
-              ],
+                  if (videoDetailController.showReply) videoReplyPanel(),
+                  if (_shouldShowSeasonPanel) seasonPanel,
+                ],
+              ),
             ),
           ),
         ),
@@ -1248,7 +1269,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         isPortrait: isPortrait,
         isFullScreen: isFullScreen || isPipMode,
         isVertical: videoDetailController.isVertical.value,
-        intro: videoIntro(needRelated: false, needCtr: false),
+        intro: TrackpadBackDetector(
+          canTrigger: _canTrackpadBack,
+          child: videoIntro(needRelated: false, needCtr: false),
+        ),
       ),
     );
   }

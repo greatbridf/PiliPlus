@@ -19,7 +19,9 @@
 
 import 'dart:math' as math;
 
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/slotted_layout_helper.dart';
+import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:flutter/rendering.dart' show ChildLayoutHelper;
 import 'package:material_ui/material_ui.dart';
 
@@ -41,11 +43,14 @@ class SimpleScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appBar = this.appBar;
     return Material(
       color: backgroundColor,
       child: ScaffoldLayout(
         fab: fab,
-        appBar: appBar,
+        appBar: appBar == null || !PlatformUtils.isDesktop
+            ? appBar
+            : TrackpadBackDetector(child: appBar),
         body: body,
         extendBodyBehindAppBar: extendBodyBehindAppBar,
       ),

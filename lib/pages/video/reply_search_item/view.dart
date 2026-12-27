@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -68,21 +69,23 @@ class _ReplySearchPageState extends State<ReplySearchPage> {
       body: ViewSafeArea.horizontal(
         child: Column(
           children: [
-            TabBar(
-              controller: _controller.tabController,
-              tabs: const [
-                Tab(text: '视频'),
-                Tab(text: '专栏'),
-              ],
-              onTap: (index) {
-                if (!_controller.tabController.indexIsChanging) {
-                  if (index == 0) {
-                    _controller.videoCtr.animateToTop();
-                  } else {
-                    _controller.articleCtr.animateToTop();
+            TrackpadBackDetector(
+              child: TabBar(
+                controller: _controller.tabController,
+                tabs: const [
+                  Tab(text: '视频'),
+                  Tab(text: '专栏'),
+                ],
+                onTap: (index) {
+                  if (!_controller.tabController.indexIsChanging) {
+                    if (index == 0) {
+                      _controller.videoCtr.animateToTop();
+                    } else {
+                      _controller.articleCtr.animateToTop();
+                    }
                   }
-                }
-              },
+                },
+              ),
             ),
             Expanded(
               child: tabBarView(

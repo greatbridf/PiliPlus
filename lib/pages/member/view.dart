@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/button/style.dart';
 import 'package:PiliPlus/common/widgets/dialog/report_member.dart';
@@ -127,13 +128,15 @@ class _MemberPageState extends State<MemberPage> {
       ];
     }
     return [
-      SliverAppBar(
-        pinned: true,
-        actions: _actions(),
-        title: GestureDetector(
-          onTap: _userController.onReload,
-          behavior: .opaque,
-          child: Text(_userController.username ?? ''),
+      SliverTrackpadBackDetector(
+        sliver: SliverAppBar(
+          pinned: true,
+          actions: _actions(),
+          title: GestureDetector(
+            onTap: _userController.onReload,
+            behavior: .opaque,
+            child: Text(_userController.username ?? ''),
+          ),
         ),
       ),
     ];
@@ -162,15 +165,17 @@ class _MemberPageState extends State<MemberPage> {
                     child: Column(
                       children: [
                         if ((_userController.tab2?.length ?? 0) > 1)
-                          SizedBox(
-                            height: 45,
-                            child: TabBar(
-                              labelPadding: .zero,
-                              controller: _userController.tabController,
-                              tabs: _userController.tabs,
-                              onTap: _userController.onTapTab,
-                              dividerColor: colorScheme.outline.withValues(
-                                alpha: 0.2,
+                          TrackpadBackDetector(
+                            child: SizedBox(
+                              height: 45,
+                              child: TabBar(
+                                labelPadding: .zero,
+                                controller: _userController.tabController,
+                                tabs: _userController.tabs,
+                                onTap: _userController.onTapTab,
+                                dividerColor: colorScheme.outline.withValues(
+                                  alpha: 0.2,
+                                ),
                               ),
                             ),
                           ),

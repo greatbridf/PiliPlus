@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
@@ -49,17 +50,19 @@ class _DanmakuBlockPageState extends State<DanmakuBlockPage> {
       appBar: AppBar(title: const Text('弹幕屏蔽')),
       body: Column(
         children: [
-          TabBar(
-            controller: _controller.tabController,
-            tabs: DmBlockType.values
-                .map(
-                  (e) => Obx(
-                    () => Tab(
-                      text: '${e.label}(${_controller.rules[e.index].length})',
+          TrackpadBackDetector(
+            child: TabBar(
+              controller: _controller.tabController,
+              tabs: DmBlockType.values
+                  .map(
+                    (e) => Obx(
+                      () => Tab(
+                        text: '${e.label}(${_controller.rules[e.index].length})',
+                      ),
                     ),
-                  ),
-                )
-                .toList(),
+                  )
+                  .toList(),
+            ),
           ),
           Expanded(
             child: tabBarView(

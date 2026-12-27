@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
@@ -101,47 +102,49 @@ class _FavDetailPageState extends State<FavDetailPage>
   }
 
   Widget _buildHeader(bool enableMultiSelect, ThemeData theme) {
-    return SliverAppBar.medium(
-      leadingWidth: enableMultiSelect ? 125 : null,
-      leading: enableMultiSelect
-          ? Row(
-              mainAxisSize: .min,
-              children: [
-                IconButton(
-                  tooltip: '取消',
-                  onPressed: controller.handleSelect,
-                  icon: const Icon(Icons.close_outlined),
-                ),
-                Obx(
-                  () {
-                    return Text(
-                      '已选: ${controller.checkedCount}',
-                      style: const TextStyle(fontSize: 15),
-                    );
-                  },
-                ),
-              ],
-            )
-          : null,
-      expandedHeight: kToolbarHeight + 127,
-      pinned: true,
-      title: enableMultiSelect
-          ? null
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  controller.folderInfo.value.title,
-                  style: theme.textTheme.titleMedium,
-                ),
-                Text(
-                  '共${controller.folderInfo.value.mediaCount}条视频',
-                  style: theme.textTheme.labelMedium,
-                ),
-              ],
-            ),
-      actions: enableMultiSelect ? _selectActions(theme) : _actions(theme),
-      flexibleSpace: _flexibleSpace(theme),
+    return SliverTrackpadBackDetector(
+      sliver: SliverAppBar.medium(
+        leadingWidth: enableMultiSelect ? 125 : null,
+        leading: enableMultiSelect
+            ? Row(
+                mainAxisSize: .min,
+                children: [
+                  IconButton(
+                    tooltip: '取消',
+                    onPressed: controller.handleSelect,
+                    icon: const Icon(Icons.close_outlined),
+                  ),
+                  Obx(
+                    () {
+                      return Text(
+                        '已选: ${controller.checkedCount}',
+                        style: const TextStyle(fontSize: 15),
+                      );
+                    },
+                  ),
+                ],
+              )
+            : null,
+        expandedHeight: kToolbarHeight + 127,
+        pinned: true,
+        title: enableMultiSelect
+            ? null
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    controller.folderInfo.value.title,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  Text(
+                    '共${controller.folderInfo.value.mediaCount}条视频',
+                    style: theme.textTheme.labelMedium,
+                  ),
+                ],
+              ),
+        actions: enableMultiSelect ? _selectActions(theme) : _actions(theme),
+        flexibleSpace: _flexibleSpace(theme),
+      ),
     );
   }
 

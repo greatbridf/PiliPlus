@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/assets.dart';
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/button/style.dart';
 import 'package:PiliPlus/common/widgets/dynamic_sliver_app_bar/dynamic_sliver_app_bar.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
@@ -158,7 +159,7 @@ class _DynTopicPageState extends State<DynTopicPage>
 
   Widget _buildAppBar(LoadingState<TopDetails?> topState) {
     return switch (topState) {
-      Loading() => const SliverAppBar(),
+      Loading() => const SliverTrackpadBackDetector(sliver: SliverAppBar()),
       Success(:final response) when response != null => DynamicSliverAppBar.medium(
         onPerformLayout: (value, padding) =>
             _controller.appbarOffset = value.height - kToolbarHeight - padding,
@@ -371,9 +372,11 @@ class _DynTopicPageState extends State<DynTopicPage>
           const SizedBox(width: 4),
         ],
       ),
-      _ => SliverAppBar(
-        pinned: true,
-        title: Text(_controller.topicName),
+      _ => SliverTrackpadBackDetector(
+        sliver: SliverAppBar(
+          pinned: true,
+          title: Text(_controller.topicName),
+        ),
       ),
     };
   }

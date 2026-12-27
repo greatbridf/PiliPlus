@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -48,7 +49,9 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            Obx(() => _buildHeader(_controller.list.value)),
+            SliverTrackpadBackDetector(
+              sliver: Obx(() => _buildHeader(_controller.list.value)),
+            ),
             ViewSliverSafeArea.all(
               sliver: Obx(
                 () => _buildBody(_controller.loadingState.value),

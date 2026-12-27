@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
@@ -28,12 +29,14 @@ class _LiveDmBlockPageState extends State<LiveDmBlockPage> {
 
   @override
   Widget build(BuildContext context) {
-    Widget tabBar = TabBar(
-      controller: _controller.tabController,
-      tabs: const [
-        Tab(text: '关键词'),
-        Tab(text: '用户'),
-      ],
+    Widget tabBar = TrackpadBackDetector(
+      child: TabBar(
+        controller: _controller.tabController,
+        tabs: const [
+          Tab(text: '关键词'),
+          Tab(text: '用户'),
+        ],
+      ),
     );
 
     Widget view = tabBarView(

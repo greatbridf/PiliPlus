@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:PiliPlus/common/assets.dart';
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/extra_hittest_stack.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
@@ -425,6 +426,20 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     }
   }
 
+  bool _canTrackpadBack() {
+    if (isFullScreen || plPlayerController.isDesktopPip) {
+      return false;
+    }
+    if (liveController.pageIndex.value != 0) {
+      return false;
+    }
+    final pageCtr = liveController.pageController;
+    if (pageCtr != null && pageCtr.hasClients) {
+      return (pageCtr.page ?? 0.0) <= 0.01;
+    }
+    return true;
+  }
+
   Widget _onBuild() {
     final isPipMode =
         (Platform.isAndroid && AndroidHelper.isPipMode) ||
@@ -447,15 +462,24 @@ class _LiveRoomPageState extends State<LiveRoomPage>
 
     return LiveRoomLayout(
       padding: padding,
-      appBar: _buildAppBar(isFullScreen),
-      chat: _buildChatWidget(isPP: isPP),
+      appBar: TrackpadBackDetector(
+        canTrigger: () => !this.isFullScreen && !plPlayerController.isDesktopPip,
+        child: _buildAppBar(isFullScreen),
+      ),
+      chat: TrackpadBackDetector(
+        canTrigger: () => !isPP && _canTrackpadBack(),
+        child: _buildChatWidget(isPP: isPP),
+      ),
       player: videoPlayerPanel(
         isFullScreen,
         alignment: alignment,
         needDm: needDm,
         isPipMode: isPipMode,
       ),
-      input: _buildInputWidget(),
+      input: TrackpadBackDetector(
+        canTrigger: _canTrackpadBack,
+        child: _buildInputWidget(),
+      ),
       background: background,
       isVertical: isVertical,
       isPortrait: isPortrait,

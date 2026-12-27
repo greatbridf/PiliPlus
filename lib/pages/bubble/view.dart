@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
@@ -145,16 +146,18 @@ class _BubblePageState extends State<BubblePage>
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TabBar(
-                isScrollable: true,
-                tabAlignment: .start,
-                controller: _controller.tabController,
-                onTap: (index) {
-                  if (!_controller.tabController!.indexIsChanging) {
-                    currCtr().scrollController.animToTop();
-                  }
-                },
-                tabs: tabs.map((item) => Tab(text: item.name!)).toList(),
+              TrackpadBackDetector(
+                child: TabBar(
+                  isScrollable: true,
+                  tabAlignment: .start,
+                  controller: _controller.tabController,
+                  onTap: (index) {
+                    if (!_controller.tabController!.indexIsChanging) {
+                      currCtr().scrollController.animToTop();
+                    }
+                  },
+                  tabs: tabs.map((item) => Tab(text: item.name!)).toList(),
+                ),
               ),
               Expanded(
                 child: tabBarView(
