@@ -9,11 +9,22 @@ on:
         default: ""
         type: string
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "GitHub-hosted macOS runner"
+        required: false
+        default: "macos-26"
+        type: choice
+        options:
+          - macos-26
+          - macos-26-intel
+          - macos-15
+          - macos-15-intel
 
 jobs:
   build-mac-app:
     name: Release Mac
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
