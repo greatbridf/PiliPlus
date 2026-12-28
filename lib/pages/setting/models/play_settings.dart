@@ -10,6 +10,7 @@ import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/pages/fullscreen_sc.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/slider_dialog.dart';
+import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/bottom_progress_behavior.dart';
 import 'package:PiliPlus/plugin/pl_player/models/fullscreen_mode.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
@@ -24,6 +25,7 @@ import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
@@ -271,6 +273,16 @@ List<SettingsModel> get playSettings => [
       defaultVal: false,
       onChanged: (value) => WindowController.instance.pauseOnMinimize = value,
     ),
+  if (PlatformUtils.isDesktop)
+    NormalModel(
+      title: '全屏自动隐藏鼠标',
+      leading: const Icon(Icons.mouse_outlined),
+      getSubtitle: () {
+        final delay = Pref.fsCursorHideDelay;
+        return delay <= 0 ? '当前：不隐藏鼠标' : '当前：静止 $delay 秒后隐藏，移动后立即显示';
+      },
+      onTap: _showFsCursorHideDelayDialog,
+    ),
   const SwitchModel(
     title: '启用键盘控制',
     leading: Icon(Icons.keyboard_alt_outlined),
@@ -421,6 +433,75 @@ List<SettingsModel> get playSettings => [
     defaultVal: false,
   ),
 ];
+
+Future<void> _showFsCursorHideDelayDialog(
+  BuildContext context,
+  VoidCallback setState,
+) async {
+  final current = Pref.fsCursorHideDelay;
+  final options = <int>[0, 1, 3, 5, 10];
+  if (current > 0 && !options.contains(current)) {
+    options
+      ..add(current)
+      ..sort();
+  }
+  int? res = await showDialog<int>(
+    context: context,
+    builder: (context) => SelectDialog<int>(
+      title: '全屏自动隐藏鼠标',
+      value: current,
+      values: [
+        ...options.map((e) => (e, e == 0 ? '不隐藏' : '$e 秒')),
+        (-1, '自定义'),
+      ],
+    ),
+  );
+  if (res == null) return;
+  if (res == -1 && context.mounted) {
+    String valueStr = '';
+    res = await showDialog<int>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('自定义隐藏延迟'),
+        content: TextField(
+          autofocus: true,
+          onChanged: (value) => valueStr = value,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: const InputDecoration(
+            hintText: '0 表示不隐藏',
+            suffixText: '秒',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: Get.back,
+            child: Text(
+              '取消',
+              style: TextStyle(color: ColorScheme.of(context).outline),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              final parsed = int.tryParse(valueStr);
+              if (parsed == null) {
+                SmartDialog.showToast('请输入有效数字');
+                return;
+              }
+              Get.back(result: parsed);
+            },
+            child: const Text('确定'),
+          ),
+        ],
+      ),
+    );
+  }
+  if (res != null && res >= 0) {
+    await GStorage.setting.put(SettingBoxKey.fsCursorHideDelay, res);
+    PlPlayerController.fsCursorHideDelay.value = res;
+    setState();
+  }
+}
 
 Future<void> _showSubtitleDialog(
   BuildContext context,

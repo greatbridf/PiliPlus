@@ -430,6 +430,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   late final showControlDuration = Pref.enableLongShowControl
       ? const Duration(seconds: 30)
       : const Duration(seconds: 3);
+  static final RxInt fsCursorHideDelay = Pref.fsCursorHideDelay.obs;
   // 字幕
   late double subtitleFontScale = Pref.subtitleFontScale;
   late double subtitleFontScaleFS = Pref.subtitleFontScaleFS;

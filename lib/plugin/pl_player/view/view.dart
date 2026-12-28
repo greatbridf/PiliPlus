@@ -196,6 +196,96 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   }
 
   StreamSubscription? _controlsListener;
+  final RxBool _hideCursor = false.obs;
+  Timer? _cursorTimer;
+  Offset? _lastCursorPos;
+  StreamSubscription<bool>? _fullScreenListener;
+  StreamSubscription<int>? _cursorDelayListener;
+
+  void _onFullScreenChanged(bool val) {
+    _cursorTimer?.cancel();
+    _cursorTimer = null;
+    _hideCursor.value = false;
+    if (val) {
+      _resetCursorTimer();
+    }
+  }
+
+  void _onCursorDelayChanged(int delay) {
+    if (delay <= 0) {
+      _cursorTimer?.cancel();
+      _cursorTimer = null;
+      _hideCursor.value = false;
+    } else if (isFullScreen) {
+      _hideCursor.value = false;
+      _resetCursorTimer();
+    }
+  }
+
+  void _showCursorAndScheduleHide() {
+    if (_hideCursor.value) {
+      _hideCursor.value = false;
+    }
+    _resetCursorTimer();
+  }
+
+  void _resetCursorTimer() {
+    _cursorTimer?.cancel();
+    _cursorTimer = null;
+    final delay = PlPlayerController.fsCursorHideDelay.value;
+    if (!isFullScreen || delay <= 0) {
+      return;
+    }
+    _cursorTimer = Timer(Duration(seconds: delay), () {
+      _cursorTimer = null;
+      if (!mounted || !isFullScreen) return;
+      if (PlPlayerController.fsCursorHideDelay.value <= 0) return;
+      if (plPlayerController.isSeeking.value ||
+          plPlayerController.hoverDx != null) {
+        _resetCursorTimer();
+        return;
+      }
+      _hideCursor.value = true;
+    });
+  }
+
+  void _onMouseEnter(PointerEnterEvent event) {
+    _lastCursorPos = event.position;
+    _showCursorAndScheduleHide();
+    plPlayerController.controls = true;
+  }
+
+  void _onMouseHover(PointerHoverEvent event) {
+    final lastPos = _lastCursorPos;
+    _lastCursorPos = event.position;
+    if (event.delta == Offset.zero &&
+        (lastPos == null || lastPos == event.position)) {
+      return;
+    }
+    _showCursorAndScheduleHide();
+    plPlayerController.controls = true;
+  }
+
+  void _onMouseExit(PointerExitEvent event) {
+    _lastCursorPos = null;
+    _cursorTimer?.cancel();
+    _cursorTimer = null;
+    _hideCursor.value = false;
+    plPlayerController.controls =
+        widget.videoDetailController?.showSteinEdgeInfo.value ?? false;
+  }
+
+  void _onDesktopPointerActivity(PointerEvent event) {
+    if (event.kind != .mouse) return;
+    if (event is PointerMoveEvent &&
+        event.delta == Offset.zero &&
+        _lastCursorPos == event.position) {
+      return;
+    }
+    _lastCursorPos = event.position;
+    _showCursorAndScheduleHide();
+  }
+
   void _onControlChanged(bool val) {
     final visible = val && !plPlayerController.controlsLock.value;
 
@@ -237,6 +327,18 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     _controlsListener = plPlayerController.showControls.listen(
       _onControlChanged,
     );
+
+    if (PlatformUtils.isDesktop) {
+      _fullScreenListener = plPlayerController.isFullScreen.listen(
+        _onFullScreenChanged,
+      );
+      _cursorDelayListener = PlPlayerController.fsCursorHideDelay.listen(
+        _onCursorDelayChanged,
+      );
+      if (isFullScreen) {
+        _resetCursorTimer();
+      }
+    }
 
     _transformationController = TransformationController();
 
@@ -362,6 +464,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     _brightnessListener?.cancel();
     _resetSubPaddingIfNeeded();
     _controlsListener?.cancel();
+    _fullScreenListener?.cancel();
+    _cursorDelayListener?.cancel();
+    _cursorTimer?.cancel();
     _transformationController.dispose();
     _removeDmAction();
     if (PlatformUtils.isMobile) {
@@ -1955,16 +2060,26 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       ],
     );
     if (PlatformUtils.isDesktop) {
-      return Obx(
-        () => MouseRegion(
-          cursor: !plPlayerController.showControls.value && isFullScreen
-              ? SystemMouseCursors.none
-              : MouseCursor.defer,
-          onEnter: (_) => plPlayerController.controls = true,
-          onHover: (_) => plPlayerController.controls = true,
-          onExit: (_) => plPlayerController.controls =
-              widget.videoDetailController?.showSteinEdgeInfo.value ?? false,
-          child: child,
+      return Listener(
+        behavior: .translucent,
+        onPointerDown: _onDesktopPointerActivity,
+        onPointerMove: _onDesktopPointerActivity,
+        child: Obx(
+          () {
+            final hideCursor =
+                _hideCursor.value &&
+                plPlayerController.isFullScreen.value &&
+                PlPlayerController.fsCursorHideDelay.value > 0;
+            return MouseRegion(
+              cursor: hideCursor
+                  ? SystemMouseCursors.none
+                  : SystemMouseCursors.basic,
+              onEnter: _onMouseEnter,
+              onHover: _onMouseHover,
+              onExit: _onMouseExit,
+              child: child,
+            );
+          },
         ),
       );
     }

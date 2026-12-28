@@ -1016,6 +1016,9 @@ abstract final class Pref {
   static bool get pauseOnMinimize =>
       _setting.get(SettingBoxKey.pauseOnMinimize, defaultValue: false);
 
+  static int get fsCursorHideDelay =>
+      _setting.get(SettingBoxKey.fsCursorHideDelay, defaultValue: 3);
+
   static bool get showWindowTitleBar =>
       _setting.get(SettingBoxKey.showWindowTitleBar, defaultValue: true);
 
